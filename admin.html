@@ -133,6 +133,64 @@ button:disabled { opacity: .6; }
   }
 }
 
+
+/* SCRATCH LAB HQ TICKET MANAGEMENT */
+
+.ticket-manager {
+  background: #30243e;
+  border: 1px solid #ff43ac;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 18px;
+}
+
+.ticket-manager label {
+  display: block;
+  color: #c5ff00;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+#ticketSearch {
+  width: 100%;
+  padding: 13px;
+  background: #1b1326;
+  border: 1px solid #ff43ac;
+  border-radius: 9px;
+  color: #ffffff;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+#ticketSearch:focus {
+  outline: 2px solid #c5ff00;
+  outline-offset: 2px;
+}
+
+#ticketList {
+  display: grid;
+  gap: 12px;
+}
+
+.ticket-card {
+  background: #21172e;
+  border: 1px solid #61436e;
+  border-radius: 10px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ticket-card h4 {
+  color: #c5ff00;
+  margin: 0 0 8px;
+}
+
+.ticket-card p {
+  color: #ffffff;
+  font-size: 13px;
+  margin: 5px 0;
+}
+
 </style>
 </head>
 <body>
@@ -185,8 +243,23 @@ button:disabled { opacity: .6; }
   </div>
 
   <h3>🎮 Ticket Management</h3>
-  <p>Create, issue, and manage Scratch Lab tickets.</p>
-  <p>Live ticket controls will be added next.</p>
+  <p>Search and manage your Scratch Lab tickets.</p>
+
+<div class="ticket-manager">
+  <label for="ticketSearch">🔎 Search Tickets</label>
+
+  <input
+    type="search"
+    id="ticketSearch"
+    placeholder="Search ticket code or player name"
+    autocomplete="off"
+  >
+
+  <div id="ticketList" aria-live="polite">
+    <p>Ticket records will appear here.</p>
+  </div>
+</div>
+
 
   <button id="logoutButton">Sign Out</button>
 </section>
@@ -242,7 +315,60 @@ document.getElementById("issuedTickets").textContent = result.stats.issuedTicket
 document.getElementById("completedTickets").textContent = result.stats.completedTickets;
 document.getElementById("totalPlayers").textContent = result.stats.totalPlayers;
 
-  return result;
+  
+renderTickets(result.tickets || []);
+
+return result;
+}
+
+
+let allTickets = [];
+
+function renderTickets(tickets) {
+  allTickets = tickets;
+
+  const ticketList = document.getElementById("ticketList");
+  const ticketSearch = document.getElementById("ticketSearch");
+
+  function displayTickets() {
+    const search = ticketSearch.value.trim().toLowerCase();
+
+    const filteredTickets = allTickets.filter((ticket) => {
+      const code = String(ticket.ticket_code || "").toLowerCase();
+      const player = String(ticket.player_name || "").toLowerCase();
+
+      return code.includes(search) || player.includes(search);
+    });
+
+    ticketList.replaceChildren();
+
+    if (filteredTickets.length === 0) {
+      const message = document.createElement("p");
+      message.textContent = "No matching tickets found.";
+      ticketList.appendChild(message);
+      return;
+    }
+
+    filteredTickets.forEach((ticket) => {
+      const card = document.createElement("div");
+      card.className = "ticket-card";
+
+      const title = document.createElement("h4");
+      title.textContent = ticket.ticket_code || "Unknown Ticket";
+
+      const player = document.createElement("p");
+      player.textContent = "Player: " + (ticket.player_name || "Unassigned");
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (ticket.status || "Unknown");
+
+      card.append(title, player, status);
+      ticketList.appendChild(card);
+    });
+  }
+
+  ticketSearch.oninput = displayTickets;
+  displayTickets();
 }
 
 async function showSession(session) {
