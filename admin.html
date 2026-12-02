@@ -237,6 +237,11 @@ async function verifyAdmin(accessToken) {
     );
   }
 
+document.getElementById("totalTickets").textContent = result.stats.totalTickets;
+document.getElementById("issuedTickets").textContent = result.stats.issuedTickets;
+document.getElementById("completedTickets").textContent = result.stats.completedTickets;
+document.getElementById("totalPlayers").textContent = result.stats.totalPlayers;
+
   return result;
 }
 
