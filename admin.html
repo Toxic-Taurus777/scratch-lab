@@ -68,6 +68,71 @@ button:disabled { opacity: .6; }
   overflow-wrap: anywhere;
 }
 .hidden { display: none; }
+
+/* SCRATCH LAB HQ DASHBOARD */
+
+#dashboard {
+  width: 100%;
+  text-align: left;
+}
+
+#dashboard h2 {
+  color: #c5ff00;
+  text-align: center;
+  font-size: 28px;
+}
+
+#dashboard h3 {
+  color: #ff43ac;
+  margin-top: 28px;
+  margin-bottom: 15px;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.dashboard-stats > div {
+  background: #30243e;
+  border: 1px solid #ff43ac;
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+}
+
+.dashboard-stats h4 {
+  color: #ffffff;
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+.dashboard-stats p {
+  color: #c5ff00;
+  font-size: 30px;
+  font-weight: bold;
+  margin: 0;
+}
+
+#dashboard > p {
+  color: #e8d9f0;
+  line-height: 1.6;
+}
+
+#dashboard #logoutButton {
+  margin-top: 30px;
+  background: #ff43ac;
+  color: #ffffff;
+}
+
+@media (max-width: 420px) {
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -90,12 +155,42 @@ button:disabled { opacity: .6; }
     </button>
   </form>
 
-  <section id="dashboard" class="hidden">
-    <h2>Welcome to Scratch Lab HQ!</h2>
-    <p>Administrator access verified.</p>
-    <p>Ticket management tools are coming next.</p>
-    <button id="logoutButton">Sign Out</button>
-  </section>
+ 
+<section id="dashboard" class="hidden">
+  <h2>🎟️ Scratch Lab HQ</h2>
+  <p>Private Admin Control Center</p>
+
+  <h3>📊 Dashboard Overview</h3>
+
+  <div class="dashboard-stats">
+    <div>
+      <h4>Total Tickets</h4>
+      <p id="totalTickets">—</p>
+    </div>
+
+    <div>
+      <h4>Issued Tickets</h4>
+      <p id="issuedTickets">—</p>
+    </div>
+
+    <div>
+      <h4>Completed Tickets</h4>
+      <p id="completedTickets">—</p>
+    </div>
+
+    <div>
+      <h4>Total Players</h4>
+      <p id="totalPlayers">—</p>
+    </div>
+  </div>
+
+  <h3>🎮 Ticket Management</h3>
+  <p>Create, issue, and manage Scratch Lab tickets.</p>
+  <p>Live ticket controls will be added next.</p>
+
+  <button id="logoutButton">Sign Out</button>
+</section>
+
 
   <p id="message" role="status" aria-live="polite"></p>
 </main>
