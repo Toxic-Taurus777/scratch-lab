@@ -363,6 +363,20 @@ function renderTickets(tickets) {
       status.textContent = "Status: " + (ticket.status || "Unknown");
 
       card.append(title, player, status);
+
+if (ticket.status === "unassigned") {
+  const issueButton = document.createElement("button");
+  issueButton.type = "button";
+  issueButton.textContent = "🎟️ Issue Ticket";
+
+  issueButton.onclick = () => {
+    alert("Issue Ticket button is ready!");
+  };
+
+  card.appendChild(issueButton);
+}
+
+      
       ticketList.appendChild(card);
     });
   }
