@@ -324,6 +324,8 @@ return result;
 
 let allTickets = [];
 
+const issuedPlayerLinks = new Map();
+
 function renderTickets(tickets) {
   allTickets = tickets;
 
@@ -364,14 +366,208 @@ function renderTickets(tickets) {
 
       card.append(title, player, status);
 
+const savedPlayerLink = issuedPlayerLinks.get(ticket.id);
+
+if (savedPlayerLink && ticket.status === "issued") {
+  const savedLinkBox = document.createElement("div");
+
+  const savedLinkInput = document.createElement("input");
+  savedLinkInput.type = "text";
+  savedLinkInput.value = savedPlayerLink;
+  savedLinkInput.readOnly = true;
+
+  const savedCopyButton = document.createElement("button");
+  savedCopyButton.type = "button";
+  savedCopyButton.textContent = "📋 Copy Player Link";
+
+  savedCopyButton.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(savedPlayerLink);
+      alert("Player link copied!");
+    } catch (error) {
+      savedLinkInput.focus();
+      savedLinkInput.select();
+      alert("Press Ctrl + C to copy the selected link.");
+    }
+  };
+
+  savedLinkBox.append(savedLinkInput, savedCopyButton);
+  card.appendChild(savedLinkBox);
+}
+
 if (ticket.status === "unassigned") {
   const issueButton = document.createElement("button");
   issueButton.type = "button";
   issueButton.textContent = "🎟️ Issue Ticket";
 
-  issueButton.onclick = () => {
-    alert("Issue Ticket button is ready!");
-  };
+  
+issueButton.onclick = async () => {
+  const playerName = prompt("Enter the player's name:");
+
+  if (playerName === null) {
+    return;
+  }
+
+  const cleanName = playerName.trim();
+
+  if (cleanName.length < 2 || cleanName.length > 100) {
+    alert("Player name must be between 2 and 100 characters.");
+    return;
+  }
+
+  
+const confirmed = confirm(
+  "Issue ticket " + ticket.ticket_code + " to " + cleanName + "?"
+);
+
+if (!confirmed) {
+  return;
+}
+
+if (issueButton.disabled) {
+  return;
+}
+
+issueButton.disabled = true;
+issueButton.textContent = "⏳ Issuing Ticket...";
+
+
+const { data: sessionData, error: sessionError } =
+  await supabase.auth.getSession();
+
+
+if (sessionError || !sessionData.session) {
+  issueButton.disabled = false;
+  issueButton.textContent = "🎟️ Issue Ticket";
+  alert("Your administrator session has expired. Please sign in again.");
+  return;
+}
+
+const accessToken = sessionData.session.access_token;
+
+
+try {
+  const response = await fetch(
+    SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/scratch-admin",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken,
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        action: "issue_ticket",
+        ticket_id: ticket.id,
+        player_name: cleanName
+      })
+    }
+  );
+
+  const result = await response.json();
+
+  
+if (!response.ok || !result.success) {
+  alert(result.error || "Unable to issue ticket.");
+
+  if (response.status >= 400 && response.status < 500) {
+    issueButton.disabled = false;
+    issueButton.textContent = "🎟️ Issue Ticket";
+  }
+
+  return;
+}
+
+
+  
+if (
+  !result.ticket ||
+  typeof result.access_token !== "string" ||
+  !/^[0-9a-f]{64}$/.test(result.access_token)
+) {
+  
+issueButton.disabled = true;
+issueButton.textContent = "⚠️ Check Ticket Status";
+alert("The ticket may have been issued, but its private link was not returned. Check the ticket status before trying again.");
+
+}
+
+const playerLink = new URL(
+  "https://toxic-taurus777.github.io/scratch-lab/"
+);
+
+playerLink.searchParams.set("token", result.access_token);
+
+const ticketURL = playerLink.toString();
+
+issuedPlayerLinks.set(ticket.id, ticketURL);
+
+const linkBox = document.createElement("div");
+
+const linkInput = document.createElement("input");
+linkInput.type = "text";
+linkInput.value = ticketURL;
+linkInput.readOnly = true;
+linkInput.setAttribute("aria-label", "Private player ticket link");
+
+const copyButton = document.createElement("button");
+copyButton.type = "button";
+copyButton.textContent = "📋 Copy Player Link";
+
+copyButton.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(ticketURL);
+    alert("Player ticket link copied!");
+  } catch (error) {
+    linkInput.focus();
+    linkInput.select();
+    alert("Press Ctrl + C to copy the selected link.");
+  }
+};
+
+linkBox.append(linkInput, copyButton);
+card.appendChild(linkBox);
+
+ticket.status = "issued";
+ticket.player_name = cleanName;
+
+player.textContent = "Player: " + cleanName;
+status.textContent = "Status: issued";
+
+issueButton.disabled = true;
+issueButton.textContent = "✅ Ticket Issued";
+
+const successMessage = document.createElement("p");
+
+successMessage.textContent =
+  "Ticket " + result.ticket.ticket_code +
+  " successfully issued to " + cleanName +
+  ". Copy the private player link below.";
+
+card.insertBefore(successMessage, linkBox);
+
+  
+
+  
+
+  
+
+
+} catch (error) {
+  console.error("Ticket issuing failed:", error);
+
+  issueButton.disabled = true;
+  issueButton.textContent = "⚠️ Check Ticket Status";
+
+  alert(
+    "Unable to confirm whether the ticket was issued. " +
+    "Check the ticket status before trying again."
+  );
+}
+
+
+
+
 
   card.appendChild(issueButton);
 }
