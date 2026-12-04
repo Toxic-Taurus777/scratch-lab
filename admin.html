@@ -565,15 +565,17 @@ card.insertBefore(successMessage, linkBox);
 
   );
 }
+
+
 };
 
 card.appendChild(issueButton);
 }
 
+ticketList.appendChild(card);
+});
 
-      
-      ticketList.appendChild(card);
-    });
+
   }
 
   ticketSearch.oninput = displayTickets;
