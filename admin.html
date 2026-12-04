@@ -489,7 +489,7 @@ if (
 issueButton.disabled = true;
 issueButton.textContent = "⚠️ Check Ticket Status";
 alert("The ticket may have been issued, but its private link was not returned. Check the ticket status before trying again.");
-
+return;
 }
 
 const playerLink = new URL(
@@ -562,15 +562,14 @@ card.insertBefore(successMessage, linkBox);
   alert(
     "Unable to confirm whether the ticket was issued. " +
     "Check the ticket status before trying again."
+
   );
 }
+};
 
-
-
-
-
-  card.appendChild(issueButton);
+card.appendChild(issueButton);
 }
+
 
       
       ticketList.appendChild(card);
