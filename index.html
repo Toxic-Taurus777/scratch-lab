@@ -17,6 +17,111 @@ const crosswordWordBank = [
   "SCORE", "POINTS", "GAME", "PLAY", "VICTORY",
   "PRIZES", "FORTUNES", "JOKER", "QUEEN", "KING"
 ];
+  
+const CROSSWORD_SIZE = 15;
+const CROSSWORD_WORD_COUNT = 20;
+
+function makeEmptyCrosswordGrid() {
+  
+  return Array.from(
+    { length: CROSSWORD_SIZE },
+    () => Array(CROSSWORD_SIZE).fill("")
+  );
+}
+
+  
+function placeCrosswordWord(grid, word, row, col, dy, dx) {
+  for (let i = 0; i < word.length; i++) {
+    const r = row + dy * i;
+    const c = col + dx * i;
+
+    grid[r][c] = word[i];
+  }
+
+  return {
+    word: word,
+    row: row,
+    col: col,
+    dy: dy,
+    dx: dx
+  };
+}
+
+  
+
+function canPlaceCrosswordWord(grid, word, row, col, dy, dx) {
+  if (!((dy === 0 && dx === 1) || (dy === 1 && dx === 0))) {
+    return false;
+  }
+
+  const beforeRow = row - dy;
+  const beforeCol = col - dx;
+  const afterRow = row + dy * word.length;
+  const afterCol = col + dx * word.length;
+
+  function occupied(r, c) {
+    return r >= 0 && r < CROSSWORD_SIZE &&
+      c >= 0 && c < CROSSWORD_SIZE &&
+      grid[r][c] !== "";
+  }
+
+  if (occupied(beforeRow, beforeCol) ||
+      occupied(afterRow, afterCol)) {
+    return false;
+  }
+
+  let intersections = 0;
+
+  for (let i = 0; i < word.length; i++) {
+    const r = row + dy * i;
+    const c = col + dx * i;
+
+    if (r < 0 || r >= CROSSWORD_SIZE ||
+        c < 0 || c >= CROSSWORD_SIZE) {
+      return false;
+    }
+
+    const existing = grid[r][c];
+
+    if (existing !== "") {
+      if (existing !== word[i]) return false;
+      intersections++;
+    } else {
+      if (dy === 0) {
+        if (occupied(r - 1, c) || occupied(r + 1, c)) {
+          return false;
+        }
+      } else {
+        if (occupied(r, c - 1) || occupied(r, c + 1)) {
+          return false;
+        }
+      }
+    }
+  }
+
+  return intersections > 0 || grid.every(
+    row => row.every(cell => cell === "")
+  );
+}
+
+
+
+function countCrosswordIntersections(grid, word, row, col, dy, dx) {
+  let intersections = 0;
+
+  for (let i = 0; i < word.length; i++) {
+    const r = row + dy * i;
+    const c = col + dx * i;
+
+    if (grid[r][c] === word[i]) {
+      intersections++;
+    }
+  }
+
+  return intersections;
+}
+
+
 
 // Set this to your Supabase project URL, e.g. https://ngnttqsxnwghmenjyjwz.supabase.co
 const SUPABASE_PROJECT_URL = 'https://ngnttqsxnwghmenjyjwz.supabase.co';
