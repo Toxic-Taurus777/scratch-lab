@@ -49,25 +49,34 @@ function placeCrosswordWord(grid, word, row, col, dy, dx) {
 
   
 
-function canPlaceCrosswordWord(grid, word, row, col, dy, dx) {
+
+function canPlaceCrosswordWord(grid, word, row, col, dy, dx, placedWords = []) {
   if (!((dy === 0 && dx === 1) || (dy === 1 && dx === 0))) {
     return false;
   }
 
-  const beforeRow = row - dy;
-  const beforeCol = col - dx;
-  const afterRow = row + dy * word.length;
-  const afterCol = col + dx * word.length;
+  const occupied = (r, c) =>
+    r >= 0 && r < CROSSWORD_SIZE &&
+    c >= 0 && c < CROSSWORD_SIZE &&
+    grid[r][c] !== "";
 
-  function occupied(r, c) {
-    return r >= 0 && r < CROSSWORD_SIZE &&
-      c >= 0 && c < CROSSWORD_SIZE &&
-      grid[r][c] !== "";
+  if (
+    occupied(row - dy, col - dx) ||
+    occupied(row + dy * word.length, col + dx * word.length)
+  ) {
+    return false;
   }
 
-  if (occupied(beforeRow, beforeCol) ||
-      occupied(afterRow, afterCol)) {
-    return false;
+  const sameDirection = new Set();
+
+  for (const placed of placedWords) {
+    if (placed.dy === dy && placed.dx === dx) {
+      for (let i = 0; i < placed.word.length; i++) {
+        sameDirection.add(
+          `${placed.row + placed.dy * i},${placed.col + placed.dx * i}`
+        );
+      }
+    }
   }
 
   let intersections = 0;
@@ -76,8 +85,10 @@ function canPlaceCrosswordWord(grid, word, row, col, dy, dx) {
     const r = row + dy * i;
     const c = col + dx * i;
 
-    if (r < 0 || r >= CROSSWORD_SIZE ||
-        c < 0 || c >= CROSSWORD_SIZE) {
+    if (
+      r < 0 || r >= CROSSWORD_SIZE ||
+      c < 0 || c >= CROSSWORD_SIZE
+    ) {
       return false;
     }
 
@@ -85,24 +96,22 @@ function canPlaceCrosswordWord(grid, word, row, col, dy, dx) {
 
     if (existing !== "") {
       if (existing !== word[i]) return false;
+      if (sameDirection.has(`${r},${c}`)) return false;
       intersections++;
+    } else if (dy === 0) {
+      if (occupied(r - 1, c) || occupied(r + 1, c)) {
+        return false;
+      }
     } else {
-      if (dy === 0) {
-        if (occupied(r - 1, c) || occupied(r + 1, c)) {
-          return false;
-        }
-      } else {
-        if (occupied(r, c - 1) || occupied(r, c + 1)) {
-          return false;
-        }
+      if (occupied(r, c - 1) || occupied(r, c + 1)) {
+        return false;
       }
     }
   }
 
-  return intersections > 0 || grid.every(
-    row => row.every(cell => cell === "")
-  );
+  return intersections > 0 || placedWords.length === 0;
 }
+
 
 
 
@@ -138,9 +147,11 @@ function generateCrossword(seedValue) {
       for (const [dy, dx] of [[0, 1], [1, 0]]) {
         for (let row = 0; row < size; row++) {
           for (let col = 0; col < size; col++) {
-            if (!canPlaceCrosswordWord(
-              grid, word, row, col, dy, dx
-            )) continue;
+           
+if (!canPlaceCrosswordWord(
+  grid, word, row, col, dy, dx, placed
+)) continue;
+
 
             const crosses = countCrosswordIntersections(
               grid, word, row, col, dy, dx
