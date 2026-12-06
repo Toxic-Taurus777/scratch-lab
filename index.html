@@ -349,7 +349,17 @@ function uncover() {
  tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();uncover()}});
  tile.tabIndex=0;tile.setAttribute('role','button');tile.setAttribute('aria-label','Rub to scratch tile '+(Number(tile.querySelector('small')?.textContent)||'')+'. Press Enter to reveal for accessibility.');
 }
-function build(){revealed = new Set();const r=rng(seed);
+function build(){
+if (demo) {
+  const newPuzzle = generateCrossword(seed);
+
+  if (newPuzzle) {
+    puzzle = newPuzzle;
+  } else {
+    console.warn("Could not generate demo crossword.");
+  }
+}
+revealed = new Set();const r=rng(seed);
 letterTiles = serverLetters
   ? shuffle(serverLetters.slice(), r)
   : shuffle(lettersAll, r).slice(0, 18);
