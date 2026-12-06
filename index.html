@@ -7,7 +7,54 @@ const SUPABASE_PROJECT_URL = 'https://ngnttqsxnwghmenjyjwz.supabase.co';
 const params=new URLSearchParams(location.search);
 const token=params.get('token');
 const demo=params.get('demo')==='1';
+  
+const progressKey = !demo && token && /^[0-9a-f]{64}$/i.test(token)
+  ? "scratchlab-progress-" + token
+  : null;
+
 let seed='';let revealed=new Set();let letterTiles=[];
+  
+
+function saveProgress() {
+  if (!progressKey) return;
+
+  try {
+    localStorage.setItem(
+      progressKey,
+      JSON.stringify([...revealed])
+    );
+  } catch (error) {
+    console.warn("Could not save scratch progress:", error);
+  }
+}
+
+function loadProgress() {
+  if (!progressKey) return new Set();
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(progressKey) || "[]"
+    );
+
+    if (!Array.isArray(saved)) return new Set();
+
+    const validLetters = new Set(
+      letterTiles.map(letter => String(letter).toUpperCase())
+    );
+
+    return new Set(
+      saved.filter(letter =>
+        typeof letter === "string" &&
+        validLetters.has(letter)
+      )
+    );
+  } catch (error) {
+    console.warn("Could not restore scratch progress:", error);
+    return new Set();
+  }
+}
+
+
 let serverLetters=null;
 const $=id=>document.getElementById(id);
 const lettersAll='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -55,7 +102,17 @@ function completed(){return puzzle.words.filter(w=>[...w.word].every(c=>revealed
 function draw(){const done=completed(),set=new Set(done.map(w=>w.word));$('grid').innerHTML='';puzzle.grid.forEach(row=>row.forEach(ch=>{const d=document.createElement('div');d.className='cell'+(!ch?' blank':revealed.has(ch)?' hit':'');d.textContent=ch||'';$('grid').appendChild(d)}));$('wordlist').innerHTML='';puzzle.words.forEach((w,i)=>{const el=document.createElement('span');el.className='word'+(set.has(w.word)?' hit':'');el.textContent=set.has(w.word)?'✓ WORD '+(i+1):'WORD '+(i+1);$('wordlist').appendChild(el)});$('count').textContent=done.length;const complete=document.querySelectorAll(".tile.done").length===letterTiles.length;$('result').textContent=complete?`FINAL RESULT: ${points(done.length)} ${$('unit').value.toUpperCase()} • ${done.length} completed words`:`Current tier: ${points(done.length)} ${$('unit').value} • Reveal all letters for final result`}
 function scratch(canvas,letter,tile){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
- if(!ctx){tile.addEventListener('click',()=>{revealed.add(letter);tile.classList.add('done');draw()});return}
+
+if (!ctx) {
+  tile.addEventListener('click', () => {
+    revealed.add(letter);
+    tile.classList.add('done');
+    saveProgress();
+    draw();
+  });
+  return;
+}
+
  const w=canvas.width=240,h=canvas.height=110;
  const palettes={silver:['#fafcff','#a5aaba','#697380','#ffffff'],pink:['#fff1fa','#f78bcf','#b8278d','#fff0fa'],gold:['#fff6ce','#eac45e','#9e6b19','#fff8d9'],cyan:['#e2ffff','#5de0f7','#2875bb','#ffffff'],holographic:['#f6b4f2','#9af5f5','#a6a1ff','#fff2bd']};
  const palette=palettes[$('foil').value]||palettes.holographic;
@@ -68,7 +125,18 @@ function scratch(canvas,letter,tile){
  const shine=ctx.createLinearGradient(0,0,w,h);shine.addColorStop(0,'rgba(255,255,255,.7)');shine.addColorStop(.45,'rgba(255,255,255,0)');shine.addColorStop(.8,'rgba(255,255,255,.36)');shine.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=shine;ctx.fillRect(0,0,w,h);
  ctx.fillStyle='#31213c';ctx.textAlign='center';ctx.font='bold 19px Arial';ctx.fillText('✦ SCRATCH ✦',w/2,h/2+6);
  let active=false,finished=false,last=null,travel=0;
- function uncover(){if(finished)return;finished=true;revealed.add(letter);tile.classList.add('done');draw()}
+ 
+function uncover() {
+  if (finished) return;
+
+  finished = true;
+  revealed.add(letter);
+  tile.classList.add('done');
+
+  saveProgress();
+  draw();
+}
+
  function pos(clientX,clientY){const r=canvas.getBoundingClientRect();return {x:(clientX-r.left)*w/r.width,y:(clientY-r.top)*h/r.height}}
  function erase(x,y){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.lineWidth=26;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(x,y)}else{ctx.moveTo(x,y);ctx.lineTo(x+.01,y+.01)}ctx.stroke();ctx.restore();if(last)travel+=Math.hypot(x-last.x,y-last.y);last={x,y};if(travel>220)checkProgress()}
  function checkProgress(){const data=ctx.getImageData(0,0,w,h).data;let transparent=0,total=0;for(let y=7;y<h-7;y+=7)for(let x=7;x<w-7;x+=7){total++;if(data[(y*w+x)*4+3]<100)transparent++}if(transparent/total>=.42)uncover()}
@@ -90,12 +158,28 @@ function scratch(canvas,letter,tile){
  tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();uncover()}});
  tile.tabIndex=0;tile.setAttribute('role','button');tile.setAttribute('aria-label','Rub to scratch tile '+(Number(tile.querySelector('small')?.textContent)||'')+'. Press Enter to reveal for accessibility.');
 }
-function build(){revealed=new Set();const r=rng(seed);letterTiles=serverLetters?serverLetters.slice():shuffle(lettersAll,r).slice(0,18);$('ticketId').value=serverLetters?seed:'DEMO-'+seed;$('tiles').innerHTML='';letterTiles.forEach((letter,i)=>{const tile=document.createElement('div');tile.className='tile';tile.innerHTML=`<span>${letter}</span><small>${i+1}</small>`;const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Scratch tile '+(i+1));tile.appendChild(canvas);$('tiles').appendChild(tile);scratch(canvas,letter,tile)});draw()}
+function build(){revealed = new Set();const r=rng(seed);letterTiles=serverLetters?serverLetters.slice():shuffle(lettersAll,r).slice(0,18);revealed = loadProgress();
+$('ticketId').value=serverLetters?seed:'DEMO-'+seed;$('tiles').innerHTML='';letterTiles.forEach((letter,i)=>{const tile=document.createElement('div');tile.className='tile';
+if (revealed.has(letter)) {
+  tile.classList.add('done');
+}
+tile.innerHTML=`<span>${letter}</span><small>${i+1}</small>`;const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Scratch tile '+(i+1));tile.appendChild(canvas);$('tiles').appendChild(tile);scratch(canvas,letter,tile)});draw()}
 $('titleInput').oninput=e=>$('displayTitle').textContent=e.target.value||'CROSSWORD CASH';
 $('foil').onchange=()=>{if(letterTiles.length)build()};
 $('unit').onchange=()=>{document.querySelectorAll('.unitName').forEach(x=>x.textContent=$('unit').value);draw()};
 $('newTicket').onclick=()=>{if(!demo)return;seed=String(Math.floor(Math.random()*1e9));build()};
-$('revealAll').onclick=()=>{letterTiles.forEach(l=>revealed.add(l));document.querySelectorAll('.tile').forEach(t=>t.classList.add('done'));draw()};
+
+$('revealAll').onclick = () => {
+  letterTiles.forEach(letter => revealed.add(letter));
+
+  document.querySelectorAll('.tile').forEach(tile => {
+    tile.classList.add('done');
+  });
+
+  saveProgress();
+  draw();
+};
+
 $('printTicket').onclick=()=>window.print();
 $('copyLink').onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u);alert('Ticket link copied. Keep access links private.')}catch{prompt('Copy link:',u)}};
 loadTicket();
