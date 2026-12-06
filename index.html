@@ -121,6 +121,65 @@ function countCrosswordIntersections(grid, word, row, col, dy, dx) {
   return intersections;
 }
 
+function generateCrossword(seedValue) {
+  const random = rng(String(seedValue));
+  const size = CROSSWORD_SIZE;
+
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const grid = makeEmptyCrosswordGrid();
+    const placed = [];
+    const words = shuffle(crosswordWordBank, random);
+
+    for (const word of words) {
+      if (placed.length >= CROSSWORD_WORD_COUNT) break;
+
+      const choices = [];
+
+      for (const [dy, dx] of [[0, 1], [1, 0]]) {
+        for (let row = 0; row < size; row++) {
+          for (let col = 0; col < size; col++) {
+            if (!canPlaceCrosswordWord(
+              grid, word, row, col, dy, dx
+            )) continue;
+
+            const crosses = countCrosswordIntersections(
+              grid, word, row, col, dy, dx
+            );
+
+            if (placed.length > 0 && crosses === 0) continue;
+
+            choices.push({ row, col, dy, dx, crosses });
+          }
+        }
+      }
+
+      if (!choices.length) continue;
+
+      const bestScore = Math.max(
+        ...choices.map(choice => choice.crosses)
+      );
+
+      const best = choices.filter(
+        choice => choice.crosses === bestScore
+      );
+
+      const choice = best[Math.floor(random() * best.length)];
+
+      placed.push(placeCrosswordWord(
+        grid, word,
+        choice.row, choice.col,
+        choice.dy, choice.dx
+      ));
+    }
+
+    if (placed.length === CROSSWORD_WORD_COUNT) {
+      return { grid, words: placed };
+    }
+  }
+
+  return null;
+}
+
 
 
 // Set this to your Supabase project URL, e.g. https://ngnttqsxnwghmenjyjwz.supabase.co
