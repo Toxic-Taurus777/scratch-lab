@@ -276,6 +276,17 @@ async function loadTicket(){
     if(!Array.isArray(letters)||letters.length!==18||
        !letters.every(l=>typeof l==='string'&&/^[A-Z]$/.test(l))||
        new Set(letters).size!==18)throw new Error('Invalid ticket letters returned by server');
+   
+if (
+  data.puzzle_data &&
+  Array.isArray(data.puzzle_data.grid) &&
+  Array.isArray(data.puzzle_data.words) &&
+  data.puzzle_data.grid.length === 15 &&
+  data.puzzle_data.words.length === 20
+) {
+  puzzle = data.puzzle_data;
+}
+
     serverLetters=letters;
     seed=String(data.ticket_code||'');
     $('ticketId').value=seed;
