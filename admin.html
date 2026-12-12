@@ -245,6 +245,14 @@ button:disabled { opacity: .6; }
   <h3>🎮 Ticket Management</h3>
   <p>Search and manage your Scratch Lab tickets.</p>
 
+<button
+  id="createTicketBtn"
+  type="button"
+  style="width:100%;padding:14px;margin:12px 0;background:#ff43ac;color:white;border:0;border-radius:9px;font-weight:bold;cursor:pointer;"
+>
+  🎟️ Create New Ticket
+</button>
+
 <div class="ticket-manager">
   <label for="ticketSearch">🔎 Search Tickets</label>
 
@@ -674,6 +682,54 @@ if (session && !isRecoveringPassword && !window.location.hash.includes("type=rec
   }
 }
 
+
+const createTicketBtn = document.getElementById("createTicketBtn");
+
+createTicketBtn.addEventListener("click", async () => {
+  createTicketBtn.disabled = true;
+  createTicketBtn.textContent = "🎟️ Creating Ticket...";
+
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data.session) {
+      alert("Please sign in again.");
+      return;
+    }
+
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/scratch-admin",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + data.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          action: "create_ticket"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Ticket creation failed");
+    }
+
+    alert("🎉 Ticket created: " + result.ticket.ticket_code);
+
+    window.location.reload();
+
+  } catch (error) {
+    console.error("Create ticket failed:", error);
+    alert("Unable to create ticket: " + error.message);
+  } finally {
+    createTicketBtn.disabled = false;
+    createTicketBtn.textContent = "🎟️ Create New Ticket";
+  }
+});
 
 </script>
 </body>
