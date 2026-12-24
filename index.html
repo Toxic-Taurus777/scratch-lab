@@ -246,7 +246,10 @@ function loadProgress() {
 }
 
 
-let serverLetters=null;
+
+let serverLetters = null;
+let serverRevealedLetters = [];
+
 const $=id=>document.getElementById(id);
 const lettersAll='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 function statusMessage(message){$('loadStatus').textContent=message}
@@ -287,7 +290,12 @@ if (
   puzzle = data.puzzle_data;
 }
 
-    serverLetters=letters;
+   
+serverLetters = letters;
+serverRevealedLetters = Array.isArray(data.revealed_letters)
+  ? data.revealed_letters
+  : [];
+
     seed=String(data.ticket_code||'');
     $('ticketId').value=seed;
     statusMessage('Ticket loaded'+(data.player_name?' for '+data.player_name:'')+'. Status: '+data.status);
@@ -302,18 +310,111 @@ function shuffle(arr,r){arr=arr.slice();for(let i=arr.length-1;i>0;i--){const j=
 function points(n){return n<3?0:n<6?5:n<10?15:n<14?30:n<18?60:100}
 function completed(){return puzzle.words.filter(w=>[...w.word].every(c=>revealed.has(c)))}
 function draw(){const done=completed(),set=new Set(done.map(w=>w.word));$('grid').innerHTML='';puzzle.grid.forEach(row=>row.forEach(ch=>{const d=document.createElement('div');d.className='cell'+(!ch?' blank':revealed.has(ch)?' hit':'');d.textContent=ch||'';$('grid').appendChild(d)}));$('wordlist').innerHTML='';puzzle.words.forEach((w,i)=>{const el=document.createElement('span');el.className='word'+(set.has(w.word)?' hit':'');el.textContent=set.has(w.word)?'✓ WORD '+(i+1):'WORD '+(i+1);$('wordlist').appendChild(el)});$('count').textContent=done.length;const complete=document.querySelectorAll(".tile.done").length===letterTiles.length;$('result').textContent=complete?`FINAL RESULT: ${points(done.length)} ${$('unit').value.toUpperCase()} • ${done.length} completed words`:`Current tier: ${points(done.length)} ${$('unit').value} • Reveal all letters for final result`}
-function scratch(canvas,letter,tile){
+
+let scratchSaveQueue = Promise.resolve();
+
+
+
+
+const pendingScratchLetters = new Map();
+
+function saveScratchToServer(letter) {
+  if (revealed.has(letter)) {
+    return Promise.resolve(true);
+  }
+
+  if (pendingScratchLetters.has(letter)) {
+    return pendingScratchLetters.get(letter);
+  }
+
+  const nextSave = scratchSaveQueue.then(async () => {
+    if (revealed.has(letter)) return true;
+    return performScratchSave(letter);
+  });
+
+  pendingScratchLetters.set(letter, nextSave);
+  scratchSaveQueue = nextSave.catch(() => {});
+
+  nextSave.finally(() => {
+    pendingScratchLetters.delete(letter);
+  }).catch(() => {});
+
+  return nextSave;
+}
+
+
+async function performScratchSave(letter) {
+
+ 
+if (demo) {
+  revealed.add(letter);
+  return true;
+}
+
+  const endpoint =
+    SUPABASE_PROJECT_URL.replace(/\/$/, '') +
+    '/functions/v1/scratch-reveal';
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ token, letter })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || 'Unable to save scratch');
+  }
+
+  if (!Array.isArray(data.revealed_letters)) {
+    throw new Error('Invalid scratch response');
+  }
+
+  
+for (const savedLetter of data.revealed_letters) {
+  revealed.add(savedLetter);
+}
+
+serverRevealedLetters = [...revealed];
+
+  return true;
+}
+
+  function scratch(canvas,letter,tile){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
 
+
 if (!ctx) {
-  tile.addEventListener('click', () => {
-    revealed.add(letter);
-    tile.classList.add('done');
-    saveProgress();
-    draw();
+  let saving = false;
+
+  tile.addEventListener('click', async () => {
+    if (saving || revealed.has(letter)) return;
+
+    saving = true;
+
+    try {
+      await saveScratchToServer(letter);
+
+      revealed.add(letter);
+      tile.classList.add('done');
+
+      if (demo) saveProgress();
+
+      draw();
+    } catch (error) {
+      console.error('Scratch save failed:', error);
+      alert('Could not save this scratch. Please try again.');
+    } finally {
+      saving = false;
+    }
   });
+
   return;
 }
+
 
  const w=canvas.width=240,h=canvas.height=110;
  const palettes={silver:['#fafcff','#a5aaba','#697380','#ffffff'],pink:['#fff1fa','#f78bcf','#b8278d','#fff0fa'],gold:['#fff6ce','#eac45e','#9e6b19','#fff8d9'],cyan:['#e2ffff','#5de0f7','#2875bb','#ffffff'],holographic:['#f6b4f2','#9af5f5','#a6a1ff','#fff2bd']};
@@ -328,15 +429,28 @@ if (!ctx) {
  ctx.fillStyle='#31213c';ctx.textAlign='center';ctx.font='bold 19px Arial';ctx.fillText('✦ SCRATCH ✦',w/2,h/2+6);
  let active=false,finished=false,last=null,travel=0;
  
-function uncover() {
-  if (finished) return;
+
+async function uncover() {
+  
+if (finished || revealed.has(letter)) return;
+
 
   finished = true;
-  revealed.add(letter);
-  tile.classList.add('done');
 
-  saveProgress();
-  draw();
+  try {
+    await saveScratchToServer(letter);
+
+    revealed.add(letter);
+    tile.classList.add('done');
+
+    if (demo) saveProgress();
+
+    draw();
+  } catch (error) {
+    finished = false;
+    console.error('Scratch save failed:', error);
+    alert('Could not save this scratch. Please try again.');
+  }
 }
 
  function pos(clientX,clientY){const r=canvas.getBoundingClientRect();return {x:(clientX-r.left)*w/r.width,y:(clientY-r.top)*h/r.height}}
@@ -370,31 +484,105 @@ if (demo) {
     console.warn("Could not generate demo crossword.");
   }
 }
-revealed = new Set();const r=rng(seed);
+
+const previousDemoRevealed = demo ? new Set(revealed) : null;
+const r = rng(seed);
+
 letterTiles = serverLetters
   ? shuffle(serverLetters.slice(), r)
   : shuffle(lettersAll, r).slice(0, 18);
-revealed = loadProgress();
+
+
+revealed = serverLetters
+  ? new Set(serverRevealedLetters)
+  : new Set(
+      [...(previousDemoRevealed || [])].filter(letter =>
+        letterTiles.includes(letter)
+      )
+    );
+
+
 $('ticketId').value=serverLetters?seed:'DEMO-'+seed;$('tiles').innerHTML='';letterTiles.forEach((letter,i)=>{const tile=document.createElement('div');tile.className='tile';
 if (revealed.has(letter)) {
   tile.classList.add('done');
 }
 tile.innerHTML=`<span>${letter}</span><small>${i+1}</small>`;const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Scratch tile '+(i+1));tile.appendChild(canvas);$('tiles').appendChild(tile);scratch(canvas,letter,tile)});draw()}
 $('titleInput').oninput=e=>$('displayTitle').textContent=e.target.value||'CROSSWORD CASH';
-$('foil').onchange=()=>{if(letterTiles.length)build()};
-$('unit').onchange=()=>{document.querySelectorAll('.unitName').forEach(x=>x.textContent=$('unit').value);draw()};
-$('newTicket').onclick=()=>{if(!demo)return;seed=String(Math.floor(Math.random()*1e9));build()};
 
-$('revealAll').onclick = () => {
-  letterTiles.forEach(letter => revealed.add(letter));
 
-  document.querySelectorAll('.tile').forEach(tile => {
-    tile.classList.add('done');
-  });
+$('foil').onchange = async () => {
+  if (!letterTiles.length) return;
 
-  saveProgress();
-  draw();
+  const foil = $('foil');
+  foil.disabled = true;
+
+  try {
+    await scratchSaveQueue;
+
+    if (serverLetters) {
+      serverRevealedLetters = [...revealed];
+    }
+
+    build();
+  } finally {
+    foil.disabled = false;
+  }
 };
+
+
+$('unit').onchange=()=>{document.querySelectorAll('.unitName').forEach(x=>x.textContent=$('unit').value);draw()};
+
+$('newTicket').onclick = () => {
+  if (!demo) return;
+
+  revealed = new Set();
+  seed = String(Math.floor(Math.random() * 1e9));
+  build();
+};
+
+
+$('revealAll').onclick = async () => {
+  const button = $('revealAll');
+
+  if (button.disabled) return;
+
+ 
+button.disabled = true;
+$('foil').disabled = true;
+$('newTicket').disabled = true;
+button.textContent = 'Revealing letters...';
+
+
+  try {
+    for (const letter of letterTiles) {
+      if (revealed.has(letter)) continue;
+
+      await saveScratchToServer(letter);
+
+      revealed.add(letter);
+
+      const index = letterTiles.indexOf(letter);
+      const tile = document.querySelectorAll('.tile')[index];
+
+      if (tile) tile.classList.add('done');
+
+      if (demo) saveProgress();
+
+      draw();
+    }
+  } catch (error) {
+    console.error('Reveal All failed:', error);
+    alert('Some letters could not be saved. Please try again.');
+  } finally {
+    
+button.disabled = false;
+$('foil').disabled = false;
+$('newTicket').disabled = false;
+button.textContent = 'Reveal all (accessibility)';
+
+  }
+};
+
 
 $('printTicket').onclick=()=>window.print();
 $('copyLink').onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u);alert('Ticket link copied. Keep access links private.')}catch{prompt('Copy link:',u)}};
