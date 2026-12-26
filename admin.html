@@ -379,6 +379,20 @@ prize.textContent =
 
 card.append(title, player, status, prize);
 
+if (
+  ticket.status === "completed" &&
+  Number(ticket.prize_amount) > 0 &&
+  ticket.redeemed_at == null
+) {
+  const redeemButton = document.createElement("button");
+  redeemButton.type = "button";
+  redeemButton.textContent = "🏆 Redeem Prize";
+  redeemButton.disabled = true;
+  redeemButton.title = "Redemption setup in progress";
+
+  card.appendChild(redeemButton);
+}
+
 const savedPlayerLink = issuedPlayerLinks.get(ticket.id);
 
 if (savedPlayerLink && ticket.status === "issued") {
