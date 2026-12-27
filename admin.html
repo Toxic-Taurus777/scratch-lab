@@ -457,6 +457,18 @@ alert("Prize redeemed successfully!");
   card.appendChild(redeemButton);
 }
 
+if (
+  ticket.status === "completed" &&
+  ticket.redeemed_at != null
+) {
+  const redeemedLabel = document.createElement("p");
+  redeemedLabel.textContent = "🏆 Prize Redeemed";
+  redeemedLabel.style.color = "#a3e635";
+  redeemedLabel.style.fontWeight = "bold";
+
+  card.appendChild(redeemedLabel);
+}
+
 const savedPlayerLink = issuedPlayerLinks.get(ticket.id);
 
 if (savedPlayerLink && ticket.status === "issued") {
