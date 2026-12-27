@@ -467,8 +467,26 @@ if (
   redeemedLabel.style.fontWeight = "bold";
 
   card.appendChild(redeemedLabel);
-}
 
+const redeemedDate = document.createElement("p");
+
+redeemedDate.textContent = "Redeemed: " +
+  new Date(ticket.redeemed_at).toLocaleString("en-US", {
+    timeZone: "America/Chicago",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  });
+
+redeemedDate.style.fontSize = "12px";
+redeemedDate.style.opacity = "0.8";
+
+card.appendChild(redeemedDate);
+}
+      
 const savedPlayerLink = issuedPlayerLinks.get(ticket.id);
 
 if (savedPlayerLink && ticket.status === "issued") {
