@@ -387,8 +387,72 @@ if (
   const redeemButton = document.createElement("button");
   redeemButton.type = "button";
   redeemButton.textContent = "🏆 Redeem Prize";
-  redeemButton.disabled = true;
-  redeemButton.title = "Redemption setup in progress";
+ redeemButton.disabled = false;
+
+ 
+redeemButton.title = "Mark this prize as redeemed";
+
+redeemButton.onclick = async () => {
+  const confirmed = confirm(
+    "Redeem " + ticket.prize_amount +
+    " points for ticket " + ticket.ticket_code + "?\n\n" +
+    "This action cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  
+redeemButton.disabled = true;
+redeemButton.textContent = "Redeeming...";
+
+try {
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    throw new Error("Please sign in again.");
+  }
+
+  const response = await fetch(
+    SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/scratch-admin",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + sessionData.session.access_token,
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        action: "redeem_ticket",
+        ticket_id: ticket.id
+      })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || "Redemption failed.");
+  }
+
+  
+try {
+  await verifyAdmin(sessionData.session.access_token);
+} catch (refreshError) {
+  console.error("Dashboard refresh failed:", refreshError);
+  redeemButton.textContent = "Redeemed";
+}
+
+alert("Prize redeemed successfully!");
+
+} catch (error) {
+  alert(error.message || "Unable to redeem prize.");
+  redeemButton.disabled = false;
+  redeemButton.textContent = "🏆 Redeem Prize";
+}
+
+};
+
 
   card.appendChild(redeemButton);
 }
