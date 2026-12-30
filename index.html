@@ -139,6 +139,31 @@ margin-right: 0;
   overflow: hidden;
 }
 
+/* VICE CITY: FORCE ROUND SCRATCH TILES */
+#vice-scratch #tiles {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+#vice-scratch #tiles .tile {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  border: 2px solid #ffb84d !important;
+  padding: 0 !important;
+}
+
+#vice-scratch #tiles .tile canvas {
+  border-radius: 50% !important;
+}
+
+#vice-scratch #tiles .tile .cover {
+  border-radius: 50% !important;
+}
+
 </style></head><body>
 <main class="wrap" id="vice-ticket"><header id="vice-header">
 <div>SCRATCH LAB ORIGINALS • FREE PLAY</div><h1 id="displayTitle">CROSSWORD CASH</h1><p>SCRATCH • SPELL • SCORE!</p><div>20 WORDS • 18 LETTERS • 15 × 15</div>
