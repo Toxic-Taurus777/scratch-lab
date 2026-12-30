@@ -57,8 +57,7 @@ margin-right: 0;
   margin-left: auto;
   margin-right: auto;
   padding-top: 38%;
-  padding-bottom: 20cqw;
-
+  padding-bottom: 20%;
 }
 
 /* VICE CITY RICHES: HIDE ORIGINAL HEADER */
@@ -147,11 +146,11 @@ margin-right: 0;
 /* VICE CITY RICHES: SCRATCH AREA */
 #vice-scratch {
   position: absolute;
-  top: 101cqw;
+  top: 105%;
   z-index: 2;
-  width: 59cqw;
+  width: 59%;
   margin: 0;
-  left: 37cqw;
+  left: 37%;
   margin-right: 0;
   padding: 0;
   background: transparent;
@@ -195,6 +194,67 @@ top: 0px;
   border-radius: 50% !important;
 }
 
+/* VICE CITY RICHES: ARTWORK-ALIGNED LAYOUT */
+
+#vice-ticket {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+/* Reserve the full 1024 x 1536 artwork area */
+#vice-ticket::before {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  flex-shrink: 0;
+}
+
+/* Anchor the crossword to the artwork */
+#vice-crossword {
+  position: absolute;
+  top: 31cqw;
+  left: 26%;
+  width: 68%;
+  margin: 0;
+}
+
+/* Anchor the 18 circles to the printed glitter */
+#vice-scratch {
+  position: absolute;
+  top: 105cqw;
+  left: 37%;
+  width: 59%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Keep the scratch grid in its assigned area */
+#vice-scratch #tiles {
+  position: static;
+  width: 100%;
+}
+
+/* Place the remaining panels after the artwork */
+#vice-ticket > section:not(#vice-crossword):not(#vice-scratch) {
+  position: relative;
+}
+
+/* VICE CITY: REVEAL BUTTON BELOW ARTWORK */
+#vice-reveal-actions {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+  padding: 0 12px;
+}
+
+#vice-reveal-actions button {
+  max-width: 100%;
+}
+
 </style></head><body>
 <main class="wrap" id="vice-ticket"><header id="vice-header">
 <div>SCRATCH LAB ORIGINALS • FREE PLAY</div><h1 id="displayTitle">CROSSWORD CASH</h1><p>SCRATCH • SPELL • SCORE!</p><div>20 WORDS • 18 LETTERS • 15 × 15</div>
@@ -203,7 +263,15 @@ top: 0px;
 <section id="vice-crossword"><h2>🧩 Your crossword</h2>
 <p class="fine">All 20 words are printed in the crossword. Rub the 18 single-letter tiles below to highlight matching letters above.</p><div id="grid" class="grid" aria-label="15 by 15 crossword"><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">D</div><div class="cell ">I</div><div class="cell ">A</div><div class="cell ">M</div><div class="cell ">O</div><div class="cell ">N</div><div class="cell ">D</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">C</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">U</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">A</div><div class="cell blank"></div><div class="cell ">J</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">L</div><div class="cell blank"></div><div class="cell ">G</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">S</div><div class="cell ">T</div><div class="cell ">A</div><div class="cell ">R</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">T</div><div class="cell ">R</div><div class="cell ">E</div><div class="cell ">A</div><div class="cell ">S</div><div class="cell ">U</div><div class="cell ">R</div><div class="cell ">E</div><div class="cell blank"></div><div class="cell ">H</div><div class="cell blank"></div><div class="cell ">C</div><div class="cell blank"></div><div class="cell ">F</div><div class="cell blank"></div><div class="cell ">I</div><div class="cell blank"></div><div class="cell ">M</div><div class="cell blank"></div><div class="cell ">C</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">K</div><div class="cell blank"></div><div class="cell ">O</div><div class="cell blank"></div><div class="cell ">P</div><div class="cell blank"></div><div class="cell ">S</div><div class="cell blank"></div><div class="cell ">R</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">S</div><div class="cell ">P</div><div class="cell ">A</div><div class="cell ">R</div><div class="cell ">K</div><div class="cell ">L</div><div class="cell ">E</div><div class="cell blank"></div><div class="cell ">M</div><div class="cell ">A</div><div class="cell ">T</div><div class="cell ">C</div><div class="cell ">H</div><div class="cell blank"></div><div class="cell ">R</div><div class="cell blank"></div><div class="cell ">O</div><div class="cell blank"></div><div class="cell ">T</div><div class="cell blank"></div><div class="cell ">Y</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">T</div><div class="cell blank"></div><div class="cell ">H</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">E</div><div class="cell blank"></div><div class="cell ">T</div><div class="cell blank"></div><div class="cell ">U</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">T</div><div class="cell ">I</div><div class="cell ">C</div><div class="cell ">K</div><div class="cell ">E</div><div class="cell ">T</div><div class="cell blank"></div><div class="cell ">W</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">N</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">H</div><div class="cell blank"></div><div class="cell ">R</div><div class="cell blank"></div><div class="cell ">G</div><div class="cell ">A</div><div class="cell ">M</div><div class="cell ">B</div><div class="cell ">L</div><div class="cell ">E</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">B</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">R</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">R</div><div class="cell blank"></div><div class="cell ">I</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">M</div><div class="cell ">O</div><div class="cell ">N</div><div class="cell ">E</div><div class="cell ">Y</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">D</div><div class="cell blank"></div><div class="cell ">N</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">N</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">G</div><div class="cell ">O</div><div class="cell ">L</div><div class="cell ">D</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">L</div><div class="cell ">U</div><div class="cell ">C</div><div class="cell ">K</div><div class="cell ">Y</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">O</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell ">S</div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div><div class="cell blank"></div></div><p class="fine">The words are printed above. Rub one of the 18 single-letter tiles below to highlight every matching letter in the crossword.</p></section>
 <section id="vice-scratch"><h2>✨ Scratch your 18 single letters</h2>
-<p class="fine">Rub your finger over each holographic tile to reveal ONE letter. Every matching letter in the crossword above turns lime green. Complete whole words to earn points.</p><div class="tilegrid" id="tiles"><p>Loading scratch tiles… If this message stays visible, open the downloaded HTML in Safari or Chrome rather than the file preview.</p></div><div class="actions" style="margin-top:12px"><button class="secondary" id="revealAll">Reveal all (accessibility)</button></div></section><section><h2>🏆 Completed words</h2><div id="wordlist" class="words"></div><div class="status" style="margin-top:12px"><div><span id="count" class="stat">0</span> / 20 words complete</div><div id="result">Keep scratching to reveal your result!</div></div></section><section><h2>🎁 Prize legend</h2><div class="tiers"><div class="tier">0–2 WORDS<br>0 <span class="unitName">points</span></div><div class="tier">3–5 WORDS<br>5 <span class="unitName">points</span></div><div class="tier">6–9 WORDS<br>15 <span class="unitName">points</span></div><div class="tier">10–13 WORDS<br>30 <span class="unitName">points</span></div><div class="tier">14–17 WORDS<br>60 <span class="unitName">points</span></div><div class="tier">18–20 WORDS<br>100 <span class="unitName">points</span></div></div></section><footer class="fine" style="text-align:center;padding:14px">FREE PLAY • NO PURCHASE NECESSARY • NO CASH VALUE<br>Board by: Graphic Ray</footer></main><script>
+<p class="fine">Rub your finger over each holographic tile to reveal ONE letter. Every matching letter in the crossword above turns lime green. Complete whole words to earn points.</p><div class="tilegrid" id="tiles"><p>Loading scratch tiles… If this message stays visible, open the downloaded HTML in Safari or Chrome rather than the file preview.</p>
+</section>
+<div class="actions" id="vice-reveal-actions">
+  <button class="secondary" id="revealAll">
+    Reveal all (accessibility)
+  </button>
+</div>
+<section><h2>🏆 Completed words</h2>
+<div id="wordlist" class="words"></div><div class="status" style="margin-top:12px"><div><span id="count" class="stat">0</span> / 20 words complete</div><div id="result">Keep scratching to reveal your result!</div></div></section><section><h2>🎁 Prize legend</h2><div class="tiers"><div class="tier">0–2 WORDS<br>0 <span class="unitName">points</span></div><div class="tier">3–5 WORDS<br>5 <span class="unitName">points</span></div><div class="tier">6–9 WORDS<br>15 <span class="unitName">points</span></div><div class="tier">10–13 WORDS<br>30 <span class="unitName">points</span></div><div class="tier">14–17 WORDS<br>60 <span class="unitName">points</span></div><div class="tier">18–20 WORDS<br>100 <span class="unitName">points</span></div></div></section><footer class="fine" style="text-align:center;padding:14px">FREE PLAY • NO PURCHASE NECESSARY • NO CASH VALUE<br>Board by: Graphic Ray</footer></main><script>
 let puzzle={"grid":[["","","","","","","B","","","","","","","",""],["G","","","J","","D","I","A","M","O","N","D","","",""],["A","","","A","","","N","","","","","","","",""],["M","A","T","C","H","","G","","","","","","","",""],["B","","","K","","B","O","N","U","S","","W","","B",""],["L","","","P","","","","","","P","R","I","Z","E",""],["E","","","O","","G","","","","A","","N","","T",""],["","","","T","R","E","A","S","U","R","E","","","",""],["","","","","","M","","C","","K","","","M","",""],["","","","","","S","","R","","L","","P","O","T",""],["","","S","","","","","A","C","E","","","N","",""],["","","T","I","C","K","E","T","","","","","E","",""],["","","A","","","","","C","H","E","R","R","Y","",""],["","","R","","C","A","S","H","","","","","","",""],["","","","","","","","","","","","","","",""]],"words":[{"word":"TREASURE","row":7,"col":3,"dy":0,"dx":1},{"word":"JACKPOT","row":1,"col":3,"dy":1,"dx":0},{"word":"SPARKLE","row":4,"col":9,"dy":1,"dx":0},{"word":"MATCH","row":3,"col":0,"dy":0,"dx":1},{"word":"SCRATCH","row":7,"col":7,"dy":1,"dx":0},{"word":"BONUS","row":4,"col":5,"dy":0,"dx":1},{"word":"BINGO","row":0,"col":6,"dy":1,"dx":0},{"word":"GAMBLE","row":1,"col":0,"dy":1,"dx":0},{"word":"CASH","row":13,"col":4,"dy":0,"dx":1},{"word":"DIAMOND","row":1,"col":5,"dy":0,"dx":1},{"word":"TICKET","row":11,"col":2,"dy":0,"dx":1},{"word":"CHERRY","row":12,"col":7,"dy":0,"dx":1},{"word":"MONEY","row":8,"col":12,"dy":1,"dx":0},{"word":"GEMS","row":6,"col":5,"dy":1,"dx":0},{"word":"PRIZE","row":5,"col":9,"dy":0,"dx":1},{"word":"WIN","row":4,"col":11,"dy":1,"dx":0},{"word":"ACE","row":10,"col":7,"dy":0,"dx":1},{"word":"STAR","row":10,"col":2,"dy":1,"dx":0},{"word":"POT","row":9,"col":11,"dy":0,"dx":1},{"word":"BET","row":4,"col":13,"dy":1,"dx":0}]};
   
 const crosswordWordBank = [
