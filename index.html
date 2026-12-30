@@ -139,57 +139,20 @@ margin-right: 0;
   overflow: hidden;
 }
 
-/* VICE CITY: FORCE ROUND SCRATCH TILES */
-#vice-scratch #tiles {
-  display: grid !important;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-}
 
-#vice-scratch #tiles .tile {
-  width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 1 / 1 !important;
-  border-radius: 50% !important;
-  overflow: hidden !important;
-  border: 2px solid #ffb84d !important;
-  padding: 0 !important;
-}
-
-#vice-scratch #tiles .tile canvas {
-  border-radius: 50% !important;
-}
-
-#vice-scratch #tiles .tile .cover {
-  border-radius: 50% !important;
-}
-
-/* VICE CITY: ALIGN INTERACTIVE SCRATCH AREA */
+/* VICE CITY RICHES: SCRATCH AREA */
 #vice-scratch {
   position: relative;
-  top: -115px;
+  top: -85px;
   z-index: 2;
+  width: 66%;
   margin-top: 0;
+  margin-left: 30%;
+  margin-right: 0;
   padding: 0;
-}
-
-#vice-scratch h2,
-#vice-scratch > p {
-  display: none;
-}
-
-#vice-scratch #tiles {
-  width: 100%;
-  margin: 0;
-}
-
-#vice-scratch #tiles .tile {
-  box-shadow: 0 0 8px rgba(255, 92, 168, 0.7);
-}
-
-/* VICE CITY: SCRATCH AREA FINAL ALIGNMENT */
-#vice-scratch {
-  top: -175px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 #vice-scratch h2,
@@ -199,115 +162,34 @@ margin-right: 0;
 }
 
 #vice-scratch #tiles {
-  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-}
-
-/* VICE CITY: FIT SCRATCH TILES TO ARTWORK */
-#vice-scratch {
-  top: -155px;
-  width: 66%;
-  margin-left: 30%;
-}
-
-#vice-scratch #tiles {
-  gap: 10px !important;
-}
-
-#vice-scratch #tiles .tile {
-  transform: scale(0.88);
-  transform-origin: center;
-}
-
-/* VICE CITY: CORRECT SCRATCH GRID POSITION */
-#vice-scratch {
-  top: -65px;
-}
-
-#vice-scratch #tiles {
-  row-gap: 8px !important;
-  column-gap: 8px !important;
-}
-
-#vice-scratch #tiles .tile {
-  transform: scale(0.82);
-}
-
-/* VICE CITY: LOWER SCRATCH CIRCLES */
-#vice-scratch {
-  top: 5px;
-}
-
-#vice-scratch #tiles {
-  row-gap: 8px !important;
-  column-gap: 8px !important;
-}
-
-#vice-scratch #tiles .tile {
-  transform: scale(0.82);
-}
-
-/* VICE CITY: FINE-TUNE SCRATCH GRID */
-#vice-scratch #tiles {
   position: relative;
-  left: 12px;
-  top: 18px;
-  row-gap: 10px !important;
-  column-gap: 8px !important;
-}
-
-#vice-scratch #tiles .tile {
-  transform: scale(0.78);
-}
-
-/* VICE CITY: ALIGN SCRATCH GRID WITH PRINTED CIRCLES */
-#vice-scratch #tiles {
-  top: -35px;
-  left: 12px;
-  row-gap: 4px !important;
-  column-gap: 8px !important;
-}
-
-#vice-scratch #tiles .tile {
-  transform: scale(0.82);
-}
-
-/* VICE CITY: STABILIZE SCRATCH GRID */
-#vice-scratch #tiles {
+  top: -85px;
+  left: 22px;
   display: grid !important;
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   grid-auto-rows: auto;
-  gap: 4px !important;
-  top: -35px;
-  left: 12px;
+  gap: 0 !important;
+  width: 100%;
+  margin: 0;
 }
 
 #vice-scratch #tiles .tile {
-  aspect-ratio: 1 / 1 !important;
   width: 100% !important;
   height: auto !important;
-  transform: scale(0.82);
-}
-
-/* VICE CITY: RAISE SCRATCH GRID */
-#vice-scratch #tiles {
-  top: -90px;
-}
-
-
-
-/* VICE CITY: MATCH GLITTER CIRCLE SIZE */
-#vice-scratch #tiles {
-  top: -85px;
-  left: 22px;
-  column-gap: 0 !important;
-  row-gap: 0 !important;
-}
-
-#vice-scratch #tiles .tile {
+  aspect-ratio: 1 / 1 !important;
   transform: scale(0.88);
+  transform-origin: center;
+  border-radius: 50% !important;
+  border: 2px solid #ffb84d !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 8px rgba(255, 92, 168, 0.7);
 }
 
+#vice-scratch #tiles .tile canvas,
+#vice-scratch #tiles .tile .cover {
+  border-radius: 50% !important;
+}
 
 </style></head><body>
 <main class="wrap" id="vice-ticket"><header id="vice-header">
