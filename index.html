@@ -272,6 +272,23 @@ margin-right: 0;
   transform: scale(0.82);
 }
 
+/* VICE CITY: STABILIZE SCRATCH GRID */
+#vice-scratch #tiles {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto;
+  gap: 4px !important;
+  top: -35px;
+  left: 12px;
+}
+
+#vice-scratch #tiles .tile {
+  aspect-ratio: 1 / 1 !important;
+  width: 100% !important;
+  height: auto !important;
+  transform: scale(0.82);
+}
+
 </style></head><body>
 <main class="wrap" id="vice-ticket"><header id="vice-header">
 <div>SCRATCH LAB ORIGINALS • FREE PLAY</div><h1 id="displayTitle">CROSSWORD CASH</h1><p>SCRATCH • SPELL • SCORE!</p><div>20 WORDS • 18 LETTERS • 15 × 15</div>
