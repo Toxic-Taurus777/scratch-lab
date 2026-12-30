@@ -105,6 +105,40 @@ margin-right: 0;
   max-width: 100%;
 }
 
+/* VICE CITY RICHES: CIRCULAR SCRATCH TILES */
+#vice-scratch {
+  width: 68%;
+  margin-left: 26%;
+  margin-right: 0;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#vice-scratch .tilegrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#vice-scratch .tile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 50%;
+  border: 2px solid #ffb84d;
+  background: conic-gradient(
+    #ff5ca8,
+    #a46bff,
+    #00f0ff,
+    #ffe18b,
+    #ff5ca8
+  );
+  box-shadow: 0 0 8px #ff5ca8;
+  overflow: hidden;
+}
+
 </style></head><body>
 <main class="wrap" id="vice-ticket"><header id="vice-header">
 <div>SCRATCH LAB ORIGINALS • FREE PLAY</div><h1 id="displayTitle">CROSSWORD CASH</h1><p>SCRATCH • SPELL • SCORE!</p><div>20 WORDS • 18 LETTERS • 15 × 15</div>
